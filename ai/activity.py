@@ -65,36 +65,53 @@ def calculate_angle(a, b, c):
     return angle
 
 
+
 def classify_pose(landmarks):
 
-    left_ids = [23, 25, 27]
+    # --------------------------------
+    # 1. FULL-BODY CHECK (KNEE ANGLE)
+    # --------------------------------
+    left_ids = [23, 25, 27]   # Hip, Knee, Ankle
     right_ids = [24, 26, 28]
 
     angles = []
 
-    for ids in [left_ids, right_ids]:
-
+    for side, ids in [("LEFT", left_ids), ("RIGHT", right_ids)]:
         points = [landmarks[i] for i in ids]
+        visibility = [p.visibility for p in points]
 
-        if all(p.visibility > 0.5 for p in points):
-
+        if all(v > 0.5 for v in visibility):
             a = (points[0].x, points[0].y)
             b = (points[1].x, points[1].y)
             c = (points[2].x, points[2].y)
 
-            angles.append(
-                calculate_angle(a, b, c)
-            )
+            angle = calculate_angle(a, b, c)
+            angles.append(angle)
 
-    if not angles:
-        return "Theriyala"
+    if angles:
+        avg = sum(angles) / len(angles)
+        if avg < 130:
+            return "SITTING"
+        elif avg > 150:
+            return "STANDING"
+        return "UNCERTAIN"
 
-    average_angle = sum(angles) / len(angles)
+    # --------------------------------
+    # 2. WEBCAM FALLBACK (UPPER BODY ONLY)
+    # --------------------------------
+    left_shoulder = landmarks[11]
+    right_shoulder = landmarks[12]
 
-    if average_angle < 130:
-        return "SITTING"
+    if left_shoulder.visibility > 0.5 and right_shoulder.visibility > 0.5:
+        shoulder_y = (left_shoulder.y + right_shoulder.y) / 2  # 0.0 = top, 1.0 = bottom
+        shoulder_width = abs(left_shoulder.x - right_shoulder.x)
 
-    elif average_angle > 150:
-        return "STANDING"
+        # Tune these thresholds for your webcam height if needed:
+        # When standing back from a laptop webcam, shoulders are typically higher (y < 0.35)
+        # or further away (smaller shoulder_width).
+        if shoulder_y < 0.32 and shoulder_width < 0.35:
+            return "STANDING"
+        elif shoulder_y >= 0.32:
+            return "SITTING"
 
-    return "Theriyala"
+    return "UNCERTAIN"
