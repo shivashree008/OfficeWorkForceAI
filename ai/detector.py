@@ -1,28 +1,48 @@
 
+import os
 from ultralytics import YOLO
 
-# Load YOLO model
-model = YOLO("yolo11n.pt")
+# --------------------------------
+# FILE PATHS
+# --------------------------------
 
+AI_DIR = os.path.dirname(os.path.abspath(__file__))
+
+MODEL_PATH = os.path.join(AI_DIR, "yolo11n.pt")
+
+TRACKER_PATH = os.path.join(
+    AI_DIR,
+    "custom_bytetrack.yaml"
+)
+
+# --------------------------------
+# LOAD YOLO MODEL
+# --------------------------------
+
+print("Loading YOLO11 model...")
+
+model = YOLO(MODEL_PATH)
+
+print("YOLO11 loaded successfully!")
+
+
+# --------------------------------
+# PERSON DETECTION + TRACKING
+# --------------------------------
 
 def detect_people(frame):
 
     results = model.track(
         source=frame,
 
-        # Continue tracking between frames
         persist=True,
 
-        # Detect only people
         classes=[0],
 
-        # Detection confidence threshold
         conf=0.4,
 
-        # Tracking configuration
-        tracker="custom_bytetrack.yaml",
+        tracker=TRACKER_PATH,
 
-        # Avoid unnecessary terminal output
         verbose=False
     )
 

@@ -29,3 +29,5 @@ def health():
     return {
         "status": "healthy"
     }
+
+app.include_router(ai_router)

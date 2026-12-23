@@ -8,13 +8,12 @@ import numpy as np
 from datetime import datetime
 from collections import defaultdict, deque
 
-from detector import detect_people
-from activity import PoseActivity
+from ai.detector import detect_people
+from ai.activity import PoseActivity
+from ai.cnn_lstm.predict import ActivityPredictor
+from ai.cnn_lstm.dataset import extract_pose_features
 
-from cnn_lstm.predict import ActivityPredictor
-from cnn_lstm.dataset import extract_pose_features
-
-from session_manager import SessionManager
+from ai.session_manager import SessionManager
 session_manager = SessionManager(timeout=60)
 
 
